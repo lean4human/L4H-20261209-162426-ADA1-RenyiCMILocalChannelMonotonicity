@@ -1,0 +1,107 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $\\rho_{ABE}$ be a state of three finite-dimensional quantum systems and let $\\mathcal M_{A\\to A'}$ be any completely positive trace-preserving map. Set $\\tau_{A'BE}=(\\mathcal M_{A\\to A'}\\otimes \\mathrm{id}_{BE})(\\rho_{ABE})$.",
+      "id": "systems-and-local-map",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (dA dA' dB dE r : ℕ)\n    (ρ : Matrix ((Fin dA × Fin dB) × Fin dE) ((Fin dA × Fin dB) × Fin dE) ℂ)\n    (K : Fin r → Matrix (Fin dA') (Fin dA) ℂ) (α : ℝ),\n    ρ.PosSemidef → ρ.trace = 1 → ∑ j, (K j)ᴴ * K j = 1 →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $\\alpha\\in(0,1)\\cup(1,2]$, use the Rényi conditional quantum mutual information from Eq. (3.18).",
+      "id": "renyi-order",
+      "lean_fragment": "    ((0 < α ∧ α < 1) ∨ (1 < α ∧ α ≤ 2)) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nI_\\alpha(A;B\\mid E)_\\rho\n=\\frac{\\alpha}{\\alpha-1}\\log\\operatorname{Tr}\\!\\left[\n\\left(\\rho_E^{(\\alpha-1)/2}\\,\n\\operatorname{Tr}_A\\!\\left[\\rho_{AE}^{(1-\\alpha)/2}\\rho_{ABE}^{\\alpha}\\rho_{AE}^{(1-\\alpha)/2}\\right]\\,\n\\rho_E^{(\\alpha-1)/2}\\right)^{1/\\alpha}\n\\right].\n$$",
+      "id": "renyi-cmi-definition",
+      "lean_fragment": "noncomputable def RenyiCMILocalChannel.renyiCMI (α : ℝ) (ρ : Matrix ((A × B) × E) ((A × B) × E) ℂ) : ℝ :=\n  α / (α - 1) * Real.log (Matrix.trace (RenyiCMILocalChannel.mpow\n    (RenyiCMILocalChannel.mpow (RenyiCMILocalChannel.extE (B := B) (RenyiCMILocalChannel.margE ρ)) ((α - 1) / 2) *\n      RenyiCMILocalChannel.traceA (RenyiCMILocalChannel.mpow (RenyiCMILocalChannel.extAE (B := B) (RenyiCMILocalChannel.margAE ρ)) ((1 - α) / 2) * RenyiCMILocalChannel.mpow ρ α *\n        RenyiCMILocalChannel.mpow (RenyiCMILocalChannel.extAE (B := B) (RenyiCMILocalChannel.margAE ρ)) ((1 - α) / 2)) *\n      RenyiCMILocalChannel.mpow (RenyiCMILocalChannel.extE (B := B) (RenyiCMILocalChannel.margE ρ)) ((α - 1) / 2)) (1 / α))).re",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nI_\\alpha(A';B\\mid E)_\\tau\\le I_\\alpha(A;B\\mid E)_\\rho\\,?\n$$",
+      "id": "output-input-comparison",
+      "lean_fragment": "    RenyiCMILocalChannel.renyiCMI α (RenyiCMILocalChannel.applyA K ρ) ≤ RenyiCMILocalChannel.renyiCMI α ρ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The input state $\\rho_{ABE}$ is positive semidefinite with trace one. The systems $A$, $A'$, $B$, and $E$ have arbitrary finite dimensions. Write $\\rho_{AE}=\\operatorname{Tr}_B\\rho_{ABE}$ and $\\rho_E=\\operatorname{Tr}_{AB}\\rho_{ABE}$. Operators on proper subsystems are extended by the identity on the omitted factors. Use natural logarithms and take matrix powers spectrally on the support, assigning zero on the kernel. In particular, a negative power uses the generalized inverse on the support.",
+      "id": "states-marginals-and-support",
+      "lean_fragment": "noncomputable def RenyiCMILocalChannel.partialTraceLeft {A B : Type*} [Fintype A]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix B B ℂ :=\n  fun b d => ∑ a, joint (a, b) (a, d)\n\nvariable {A B E : Type*} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n  [Fintype E] [DecidableEq E]\n\n/-- Real matrix power through the continuous functional calculus. Since `0 ^ p = 0` for\n`p ≠ 0`, negative powers are generalized inverses on the support, as in the source. -/\nnoncomputable def RenyiCMILocalChannel.mpow {n : Type*} [Fintype n] [DecidableEq n] (X : Matrix n n ℂ) (p : ℝ) : Matrix n n ℂ :=\n  cfc (fun t : ℝ => t ^ p) X\n\n/-- The marginal on `A E`. -/\nnoncomputable def RenyiCMILocalChannel.margAE (ρ : Matrix ((A × B) × E) ((A × B) × E) ℂ) : Matrix (A × E) (A × E) ℂ :=\n  RenyiCMILocalChannel.partialTraceLeft (ρ.submatrix (fun x : B × (A × E) => ((x.2.1, x.1), x.2.2))\n    (fun x : B × (A × E) => ((x.2.1, x.1), x.2.2)))\n\n/-- The marginal on `E`. -/\nnoncomputable def RenyiCMILocalChannel.margE (ρ : Matrix ((A × B) × E) ((A × B) × E) ℂ) : Matrix E E ℂ :=\n  RenyiCMILocalChannel.partialTraceLeft ρ\n\n/-- The partial trace over `A`. -/\nnoncomputable def RenyiCMILocalChannel.traceA (X : Matrix ((A × B) × E) ((A × B) × E) ℂ) : Matrix (B × E) (B × E) ℂ :=\n  RenyiCMILocalChannel.partialTraceLeft (X.submatrix (fun x : A × (B × E) => ((x.1, x.2.1), x.2.2))\n    (fun x : A × (B × E) => ((x.1, x.2.1), x.2.2)))\n\n/-- The identity extension `S_{AE} ⊗ 1_B`. -/\ndef RenyiCMILocalChannel.extAE (S : Matrix (A × E) (A × E) ℂ) : Matrix ((A × B) × E) ((A × B) × E) ℂ :=\n  Matrix.of fun x y => if x.1.2 = y.1.2 then S (x.1.1, x.2) (y.1.1, y.2) else 0\n\n/-- The identity extension `1_B ⊗ W_E`. -/\ndef RenyiCMILocalChannel.extE (W : Matrix E E ℂ) : Matrix (B × E) (B × E) ℂ := (1 : Matrix B B ℂ) ⊗ₖ W",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In a finite Kraus representation, the channel is given by operators $K_j\\colon\\mathcal H_A\\to\\mathcal H_{A'}$ with $\\sum_j K_j^\\dagger K_j=I_A$. Its action on the joint state is\n$$\n\\tau_{A'BE}=\\sum_j(K_j\\otimes I_B\\otimes I_E)\\,\\rho_{ABE}\\,(K_j\\otimes I_B\\otimes I_E)^\\dagger.\n$$",
+      "id": "kraus-normalization-and-action",
+      "lean_fragment": "/-- A quantum channel on `A` with Kraus operators `K`, tensored with the identity on `B E`. -/\ndef RenyiCMILocalChannel.applyA {A' : Type*} [Fintype A'] [DecidableEq A'] {r : ℕ} (K : Fin r → Matrix A' A ℂ)\n    (ρ : Matrix ((A × B) × E) ((A × B) × E) ℂ) : Matrix ((A' × B) × E) ((A' × B) × E) ℂ :=\n  ∑ j, ((K j ⊗ₖ (1 : Matrix B B ℂ)) ⊗ₖ (1 : Matrix E E ℂ)) * ρ *\n    ((K j ⊗ₖ (1 : Matrix B B ℂ)) ⊗ₖ (1 : Matrix E E ℂ))ᴴ\n\n/-- Conjecture 1 of arXiv:1410.1443 for finite-dimensional systems and Kraus channels\n(every CPTP map has a finite Kraus representation). -/\ndef wishpool_target_prop : Prop :=\n  ∀ (dA dA' dB dE r : ℕ)\n    (ρ : Matrix ((Fin dA × Fin dB) × Fin dE) ((Fin dA × Fin dB) × Fin dE) ℂ)\n    (K : Fin r → Matrix (Fin dA') (Fin dA) ℂ) (α : ℝ),\n    ρ.PosSemidef → ρ.trace = 1 → ∑ j, (K j)ᴴ * K j = 1 →",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-2c9875c339d429326317ca5863b0efdd09f5d09c",
+  "reading": {
+    "en": {
+      "contribution": "The target expresses the exact universal inequality of Conjecture 1 using finite complex matrices, support powers, partial traces and arbitrary finite Kraus channels. The fixed TrureTuring theorem supplies a counterexample at order two.",
+      "credit": "Kaushik P. Seshadreesan, Mario Berta and Mark M. Wilde give Conjecture 1 in arXiv:1410.1443v3, §3, p. 7. They credit their earlier joint work [BSW15a] for the question and the B-side result. The registered A-side refutation is credited to TrureTuring.",
+      "motivation": "The defining expression treats the two unconditioned systems differently. Section 4.1 uses the conjectured A-side data-processing inequality to derive local-operation and LOCC monotonicity of the proposed Rényi squashed entanglement.",
+      "statement": "Let $\\rho_{ABE}$ be a state of three finite-dimensional quantum systems and let $\\mathcal M_{A\\to A'}$ be any completely positive trace-preserving map. Set $\\tau_{A'BE}=(\\mathcal M_{A\\to A'}\\otimes \\mathrm{id}_{BE})(\\rho_{ABE})$.\n\nFor $\\alpha\\in(0,1)\\cup(1,2]$, use the Rényi conditional quantum mutual information from Eq. (3.18).\n$$\nI_\\alpha(A;B\\mid E)_\\rho\n=\\frac{\\alpha}{\\alpha-1}\\log\\operatorname{Tr}\\!\\left[\n\\left(\\rho_E^{(\\alpha-1)/2}\\,\n\\operatorname{Tr}_A\\!\\left[\\rho_{AE}^{(1-\\alpha)/2}\\rho_{ABE}^{\\alpha}\\rho_{AE}^{(1-\\alpha)/2}\\right]\\,\n\\rho_E^{(\\alpha-1)/2}\\right)^{1/\\alpha}\n\\right].\n$$\nIs it always true that\n$$\nI_\\alpha(A';B\\mid E)_\\tau\\le I_\\alpha(A;B\\mid E)_\\rho\\,?\n$$",
+      "title": "Seshadreesan–Berta–Wilde, Conjecture 1 on local-channel monotonicity of Rényi conditional quantum mutual information"
+    },
+    "zh": {
+      "contribution": "冻结目标用有限维复矩阵、支撑上的谱幂、偏迹和任意有限 Kraus 信道，形式化猜想 1 的完整全称不等式。TrureTuring 的固定声明在阶数 2 给出反例。",
+      "credit": "Kaushik P. Seshadreesan、Mario Berta 与 Mark M. Wilde 在 arXiv:1410.1443v3 第 3 节第 7 页写出猜想 1，并在第 3–4 页追溯到三人的较早工作 [BSW15a]。作用于 A 的形式化否证归于 TrureTuring。",
+      "motivation": "式 (3.18) 对两个非条件系统的处理不对称。论文第 4.1 节借助作用于 A 的数据处理不等式，推导所定义的 Rényi 压缩纠缠在局部操作以及局部操作与经典通信下的单调性。",
+      "statement": "设 $\\rho_{ABE}$ 是三个有限维量子系统的联合态，$\\mathcal M_{A\\to A'}$ 是任意完全正且保迹的映射。令 $\\tau_{A'BE}=(\\mathcal M_{A\\to A'}\\otimes \\mathrm{id}_{BE})(\\rho_{ABE})$。\n\n对 $\\alpha\\in(0,1)\\cup(1,2]$，采用式 (3.18) 定义的 Rényi 条件量子互信息。\n$$\nI_\\alpha(A;B\\mid E)_\\rho\n=\\frac{\\alpha}{\\alpha-1}\\log\\operatorname{Tr}\\!\\left[\n\\left(\\rho_E^{(\\alpha-1)/2}\\,\n\\operatorname{Tr}_A\\!\\left[\\rho_{AE}^{(1-\\alpha)/2}\\rho_{ABE}^{\\alpha}\\rho_{AE}^{(1-\\alpha)/2}\\right]\\,\n\\rho_E^{(\\alpha-1)/2}\\right)^{1/\\alpha}\n\\right].\n$$\n下式是否恒成立？\n$$\nI_\\alpha(A';B\\mid E)_\\tau\\le I_\\alpha(A;B\\mid E)_\\rho\\,?\n$$",
+      "title": "Seshadreesan、Berta 与 Wilde 的猜想 1：Rényi 条件量子互信息对局部信道的单调性"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-162426-ADA1-RenyiCMILocalChannelMonotonicity",
+  "review_scope": {
+    "boundary_cases": "The order range excludes zero and one and includes two. Singular states and singular marginals are allowed. All exponent positions in Eq. (3.18) have nonzero exponent on the target range, as required for the support convention.",
+    "correspondence": {
+      "conclusion": "The Rényi CMI at the output on A prime, B and E is bounded above by the input Rényi CMI on A, B and E, which is Eq. (3.21) with the two sides exchanged together with the inequality orientation.",
+      "correspondence": "Fin bases represent arbitrary finite-dimensional systems and the finite Kraus representation covers all CPTP maps. Lines 7–52 realize the ingredients of Eq. (3.18), and lines 56–62 state the universal inequality in Eq. (3.21).",
+      "definitions": "The conventions on pp. 4–6 give finite-dimensional density operators, support functional calculus and natural logarithms. Target.lean implements Eq. (3.18) using complex matrices, partial traces, identity extensions and spectral powers.",
+      "hypotheses": "The target universally binds four finite dimensions, a state matrix, a finite Kraus family and a real order. The implications enforce positive semidefiniteness, trace one, Kraus completeness and membership in (0,1) or (1,2].",
+      "reviewer": "site-review-NpTkL9uaIRDhNun-xfVcKLDjOI-g7Jza1azbO8TOwoE",
+      "scope": "The frozen proposition is Conjecture 1 as posed in the 2015 source version. Eq. (3.19) is the earlier B-side result. The order comparison after Eq. (3.20) and the sandwiched functional in Eq. (5.42) have separate scopes.",
+      "source_statement": "In arXiv:1410.1443v3, p. 7, Conjecture 1 and Eq. (3.21) ask whether the Eq. (3.18) Rényi CMI is nonincreasing under every CPTP map acting only on A."
+    },
+    "dependencies": "Target.lean imports Mathlib for finite matrices, their order, trace and tensor operations, continuous functional calculus and real logarithms. The fixed TrureTuring import belongs to the separate Solution.lean and its citation is reviewed against the frozen target.",
+    "domains": "The Hilbert spaces are finite-dimensional and indexed by Fin d. The joint state is a complex matrix over the product basis, the Kraus matrices may be rectangular, and the Rényi order is real.",
+    "nonvacuity": "One-dimensional systems with the unit state and a single identity Kraus matrix meet all the state and channel hypotheses, for example at order two. Input trace one and output trace preservation rule out empty state spaces.",
+    "preparer": "site-publication-2c9875c339d429326317ca5863b0efdd09f5d09c",
+    "reviewer": "site-review-NpTkL9uaIRDhNun-xfVcKLDjOI-g7Jza1azbO8TOwoE",
+    "source_sha256": "23b54311b14a0e9481b6bb246eb485147ccdd1d87426714cec03682229719e08",
+    "target_digest": "6d11d314b58d708a75236d4d37cbe63868491a6ab81462d18fad38bace5ed56e"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Kaushik P. Seshadreesan",
+      "Mario Berta",
+      "Mark M. Wilde"
+    ],
+    "locator": "arXiv:1410.1443v3, §3, Conjecture 1, Eq. (3.21), printed and PDF p. 7. Eq. (3.18) defines the functional on the same page. Finite dimensions, states, support and channels are specified on pp. 4–5. The natural logarithm convention is on p. 6.",
+    "path": "README.md",
+    "prior_credit": "Seshadreesan, Berta, and Wilde state Conjecture 1 in Eq. (3.21). They credit their earlier joint work, Berta et al., J. Math. Phys. 56, 022205 (2015), with B-side monotonicity, cited in Eq. (3.19), and with raising the local-channel question. The fixed TrureTuring result refutes the full universal claim using order two. The second fixed result refutes its restriction to orders strictly between zero and one.",
+    "revision": "2c9875c339d429326317ca5863b0efdd09f5d09c",
+    "sha256": "23b54311b14a0e9481b6bb246eb485147ccdd1d87426714cec03682229719e08"
+  },
+  "source_digest": "23b54311b14a0e9481b6bb246eb485147ccdd1d87426714cec03682229719e08",
+  "sources": {
+    "README.md": {
+      "sha256": "23b54311b14a0e9481b6bb246eb485147ccdd1d87426714cec03682229719e08"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\nopen scoped BigOperators Kronecker ComplexOrder MatrixOrder\n\n/-- Trace out the left tensor factor in a product basis. -/\nnoncomputable def RenyiCMILocalChannel.partialTraceLeft {A B : Type*} [Fintype A]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix B B ℂ :=\n  fun b d => ∑ a, joint (a, b) (a, d)\n\nvariable {A B E : Type*} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]\n  [Fintype E] [DecidableEq E]\n\n/-- Real matrix power through the continuous functional calculus. Since `0 ^ p = 0` for\n`p ≠ 0`, negative powers are generalized inverses on the support, as in the source. -/\nnoncomputable def RenyiCMILocalChannel.mpow {n : Type*} [Fintype n] [DecidableEq n] (X : Matrix n n ℂ) (p : ℝ) : Matrix n n ℂ :=\n  cfc (fun t : ℝ => t ^ p) X\n\n/-- The marginal on `A E`. -/\nnoncomputable def RenyiCMILocalChannel.margAE (ρ : Matrix ((A × B) × E) ((A × B) × E) ℂ) : Matrix (A × E) (A × E) ℂ :=\n  RenyiCMILocalChannel.partialTraceLeft (ρ.submatrix (fun x : B × (A × E) => ((x.2.1, x.1), x.2.2))\n    (fun x : B × (A × E) => ((x.2.1, x.1), x.2.2)))\n\n/-- The marginal on `E`. -/\nnoncomputable def RenyiCMILocalChannel.margE (ρ : Matrix ((A × B) × E) ((A × B) × E) ℂ) : Matrix E E ℂ :=\n  RenyiCMILocalChannel.partialTraceLeft ρ\n\n/-- The partial trace over `A`. -/\nnoncomputable def RenyiCMILocalChannel.traceA (X : Matrix ((A × B) × E) ((A × B) × E) ℂ) : Matrix (B × E) (B × E) ℂ :=\n  RenyiCMILocalChannel.partialTraceLeft (X.submatrix (fun x : A × (B × E) => ((x.1, x.2.1), x.2.2))\n    (fun x : A × (B × E) => ((x.1, x.2.1), x.2.2)))\n\n/-- The identity extension `S_{AE} ⊗ 1_B`. -/\ndef RenyiCMILocalChannel.extAE (S : Matrix (A × E) (A × E) ℂ) : Matrix ((A × B) × E) ((A × B) × E) ℂ :=\n  Matrix.of fun x y => if x.1.2 = y.1.2 then S (x.1.1, x.2) (y.1.1, y.2) else 0\n\n/-- The identity extension `1_B ⊗ W_E`. -/\ndef RenyiCMILocalChannel.extE (W : Matrix E E ℂ) : Matrix (B × E) (B × E) ℂ := (1 : Matrix B B ℂ) ⊗ₖ W\n\n/-- The Rényi conditional mutual information, equation (3.18). -/\nnoncomputable def RenyiCMILocalChannel.renyiCMI (α : ℝ) (ρ : Matrix ((A × B) × E) ((A × B) × E) ℂ) : ℝ :=\n  α / (α - 1) * Real.log (Matrix.trace (RenyiCMILocalChannel.mpow\n    (RenyiCMILocalChannel.mpow (RenyiCMILocalChannel.extE (B := B) (RenyiCMILocalChannel.margE ρ)) ((α - 1) / 2) *\n      RenyiCMILocalChannel.traceA (RenyiCMILocalChannel.mpow (RenyiCMILocalChannel.extAE (B := B) (RenyiCMILocalChannel.margAE ρ)) ((1 - α) / 2) * RenyiCMILocalChannel.mpow ρ α *\n        RenyiCMILocalChannel.mpow (RenyiCMILocalChannel.extAE (B := B) (RenyiCMILocalChannel.margAE ρ)) ((1 - α) / 2)) *\n      RenyiCMILocalChannel.mpow (RenyiCMILocalChannel.extE (B := B) (RenyiCMILocalChannel.margE ρ)) ((α - 1) / 2)) (1 / α))).re\n\n/-- A quantum channel on `A` with Kraus operators `K`, tensored with the identity on `B E`. -/\ndef RenyiCMILocalChannel.applyA {A' : Type*} [Fintype A'] [DecidableEq A'] {r : ℕ} (K : Fin r → Matrix A' A ℂ)\n    (ρ : Matrix ((A × B) × E) ((A × B) × E) ℂ) : Matrix ((A' × B) × E) ((A' × B) × E) ℂ :=\n  ∑ j, ((K j ⊗ₖ (1 : Matrix B B ℂ)) ⊗ₖ (1 : Matrix E E ℂ)) * ρ *\n    ((K j ⊗ₖ (1 : Matrix B B ℂ)) ⊗ₖ (1 : Matrix E E ℂ))ᴴ\n\n/-- Conjecture 1 of arXiv:1410.1443 for finite-dimensional systems and Kraus channels\n(every CPTP map has a finite Kraus representation). -/\ndef wishpool_target_prop : Prop :=\n  ∀ (dA dA' dB dE r : ℕ)\n    (ρ : Matrix ((Fin dA × Fin dB) × Fin dE) ((Fin dA × Fin dB) × Fin dE) ℂ)\n    (K : Fin r → Matrix (Fin dA') (Fin dA) ℂ) (α : ℝ),\n    ρ.PosSemidef → ρ.trace = 1 → ∑ j, (K j)ᴴ * K j = 1 →\n    ((0 < α ∧ α < 1) ∨ (1 < α ∧ α ≤ 2)) →\n    RenyiCMILocalChannel.renyiCMI α (RenyiCMILocalChannel.applyA K ρ) ≤ RenyiCMILocalChannel.renyiCMI α ρ\n",
+    "state": "preparing",
+    "target_digest": "6d11d314b58d708a75236d4d37cbe63868491a6ab81462d18fad38bace5ed56e"
+  },
+  "target_id": "proposition"
+}

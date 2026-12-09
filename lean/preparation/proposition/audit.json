@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The natural-number presentation allows zero dimensions syntactically. Trace one excludes an empty input product, and completeness excludes an empty output factor or an empty Kraus family for a valid input.",
+      "clause": "systems-and-local-map",
+      "conclusion": "The output state lives on A prime, B and E, with the B and E factors unchanged by the choice of local channel.",
+      "definitions": "The joint matrix is indexed by ((Fin dA × Fin dB) × Fin dE), and applyA extends the A-to-A-prime map by identities on B and E.",
+      "dependencies": "Finite-dimensional Kraus representation and the matrix trace identify the families in the target with the source CPTP maps.",
+      "hypotheses": "Positive semidefiniteness and trace one encode the source density operator. The sum of adjoint-times-operator products supplies the trace-preserving condition.",
+      "nonvacuity": "A one-dimensional unit state and a single identity Kraus operator satisfy the state and map assumptions.",
+      "quantifiers": "Lines 56–60 quantify every input and output dimension, state matrix and finite Kraus family, including possible changes in the dimension of A.",
+      "scope_and_credit": "This is the A-only map specified below Eq. (3.21), with the tensor identity on BE written explicitly.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero and one are excluded, two is included, and the definition has no zero denominator or zero exponent on the admitted interval.",
+      "clause": "renyi-order",
+      "conclusion": "For each order in either interval, the target asks for the output Rényi CMI to be at most the input Rényi CMI.",
+      "definitions": "The two conjunctions translate the open interval (0,1) and the half-open interval (1,2], and their disjunction is the union in the source.",
+      "dependencies": "The interval guard uses real order and conjunctions and depends on no monotonicity theorem in the Rényi parameter.",
+      "hypotheses": "The range is imposed as an implication after the state and Kraus hypotheses and applies to the same order on both sides.",
+      "nonvacuity": "Both intervals have explicit representatives, for example one half and two, and identity channels can be used at either order.",
+      "quantifiers": "The target quantifies a real order alpha independently of the state, the finite dimensions and the channel.",
+      "scope_and_credit": "This is the range of Conjecture 1 and Eq. (3.21). The functional itself is introduced for a larger range before Eq. (3.17).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Singular factors use spectral powers vanishing on the kernel. The finite spectrum permits the functional calculus even for negative exponents with the chosen value at zero.",
+      "clause": "renyi-cmi-definition",
+      "conclusion": "Lean takes the real part of the final trace, applies the natural logarithm and multiplies by alpha/(alpha minus 1), in the order of Eq. (3.18).",
+      "definitions": "The AE powers with exponent (1 minus alpha)/2 surround the joint alpha power before tracing A. The E powers with exponent (alpha minus 1)/2 surround that partial trace before the 1/alpha power and full trace.",
+      "dependencies": "The target uses Mathlib matrix functional calculus, tensor extensions, finite sums for the partial traces and Real.log. The final trace is nonnegative real by positivity.",
+      "hypotheses": "Positivity is preserved by the marginal traces and the two Hermitian sandwiches. Support of the joint state is contained in the lifted supports of its marginals, so those powers act invertibly on the relevant supports.",
+      "nonvacuity": "The support inclusions from positivity ensure the sandwiches preserve a nonzero positive contribution, so the outer power has strictly positive trace for a trace-one state.",
+      "quantifiers": "The displayed formula is interpreted for each admissible input state and real order, and is evaluated again with the output state on A prime, B and E.",
+      "scope_and_credit": "The paper gives this as Eq. (3.18) on p. 7. The sandwiched CMI of Eq. (5.42) is a separate functional.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equality is permitted, and the order-two endpoint is covered. The condition at order one lies outside the stated conjecture.",
+      "clause": "output-input-comparison",
+      "conclusion": "Lean writes output ≤ input, which is the paper’s input ≥ output with the terms exchanged, preserving the direction under the channel.",
+      "definitions": "The left term evaluates renyiCMI at applyA K ρ, and the right term evaluates the same definition at ρ with the same alpha.",
+      "dependencies": "The comparison is in the real order and depends on the same CMI and channel action defined earlier in Target.lean.",
+      "hypotheses": "The preceding implications require trace-one positive input, trace-preserving Kraus completeness and the precise two-interval order guard.",
+      "nonvacuity": "The identity channel gives an equality instance, and the fixed upstream declaration supplies a strict reverse instance at order two.",
+      "quantifiers": "The conclusion falls under all dimension, state, Kraus and real-order binders of wishpool_target_prop.",
+      "scope_and_credit": "Seshadreesan, Berta and Wilde state this conjecture in Eq. (3.21). The later fixed TrureTuring declaration is a refutation of this universal proposition.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At zero eigenvalues the CFC scalar function agrees with the zero extension for the nonzero exponents appearing here. Negative powers are generalized inverses on the positive spectral support.",
+      "clause": "states-marginals-and-support",
+      "conclusion": "The trace and identity extensions provide the marginal factors on the spaces required by the ordered multiplication in Eq. (3.18).",
+      "definitions": "margAE traces B, margE traces A and B, and traceA sums over the A index. extAE inserts the identity on B and extE inserts the identity on B for E operators acting on BE.",
+      "dependencies": "Target.lean defines partialTraceLeft by its matrix diagonal sum and uses Mathlib CFC for spectral powers and matrix tensor operations for the identity extensions.",
+      "hypotheses": "The source state conditions are positivity and trace one. Neither the question nor the target requires full-rank matrices or supplies an extra support hypothesis.",
+      "nonvacuity": "Rank-one product states in nontrivial dimensions meet the state hypotheses and exercise the kernel convention without removing any state from the source domain.",
+      "quantifiers": "The definitions apply uniformly in the finite dimensions of A, B and E and specialize to A prime in the output evaluation.",
+      "scope_and_credit": "These are the finite-dimensional and support conventions on pp. 4–6, implemented for the tensor positions of Eq. (3.18) on p. 7.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The Kraus matrices can change the dimension of A and the channel can produce a singular output. Completeness rules out a zero Kraus count on a nonempty input.",
+      "clause": "kraus-normalization-and-action",
+      "conclusion": "Tensoring Kraus operators with the identities realizes the application to A alone and yields a positive output of trace one by completeness.",
+      "definitions": "Each Kraus operator acts from A to A prime, and applyA sums its conjugations of the joint state after tensoring with both identity matrices.",
+      "dependencies": "This correspondence uses the finite-dimensional Kraus representation of CPTP maps and Mathlib’s matrix adjoints and Kronecker products.",
+      "hypotheses": "The state is positive with trace one, and line 60 requires the sum of adjoint-times-operator products to be the input-space identity.",
+      "nonvacuity": "The one-element identity family is admissible, as is the pair of diagonal qubit projections used by the fixed upper-endpoint refutation.",
+      "quantifiers": "The proposition ranges over every natural Kraus count and rectangular Kraus family, with a finite sum over Fin r.",
+      "scope_and_credit": "The Kraus display spells out the channel notation following Eq. (3.21) using the definition of CPTP maps on p. 5.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "e7ef1264f5885181875f01314494f29aa154fdca8f594da5690b8a0522c6dd1a",
+  "repository": "lean4human/L4H-20261209-162426-ADA1-RenyiCMILocalChannelMonotonicity",
+  "reviewer_operation": "site-review-NpTkL9uaIRDhNun-xfVcKLDjOI-g7Jza1azbO8TOwoE",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The six clauses cover the complete original proposition in the frozen README and arXiv:1410.1443v3, including finite systems and arbitrary A-local maps, the precise order guard, the defining Eq. (3.18), the comparison of Eq. (3.21), the state and support conventions, and the finite Kraus realization. Each excerpt occurs verbatim in the frozen README and each Lean fragment occurs verbatim in the frozen Target.lean. The Kraus normalization also appears with the state guard on Target.lean line 60.",
+  "source_digest": "23b54311b14a0e9481b6bb246eb485147ccdd1d87426714cec03682229719e08",
+  "target_id": "proposition"
+}
