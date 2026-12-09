@@ -9,5 +9,35 @@
   "harness_revision": "7c4d354f939d2feac97eac7fb0ee0a1ef09fe091",
   "repository": "lean4human/L4H-20261209-162426-ADA1-RenyiCMILocalChannelMonotonicity",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $\\rho_{ABE}$ be a state of three finite-dimensional quantum systems and let $\\mathcal M_{A\\to A'}$ be any completely positive trace-preserving map. Set $\\tau_{A'BE}=(\\mathcal M_{A\\to A'}\\otimes \\mathrm{id}_{BE})(\\rho_{ABE})$.\n\nFor $\\alpha\\in(0,1)\\cup(1,2]$, use the Rényi conditional quantum mutual information from Eq. (3.18).\n$$\nI_\\alpha(A;B\\mid E)_\\rho\n=\\frac{\\alpha}{\\alpha-1}\\log\\operatorname{Tr}\\!\\left[\n\\left(\\rho_E^{(\\alpha-1)/2}\\,\n\\operatorname{Tr}_A\\!\\left[\\rho_{AE}^{(1-\\alpha)/2}\\rho_{ABE}^{\\alpha}\\rho_{AE}^{(1-\\alpha)/2}\\right]\\,\n\\rho_E^{(\\alpha-1)/2}\\right)^{1/\\alpha}\n\\right].\n$$\nIs it always true that\n$$\nI_\\alpha(A';B\\mid E)_\\tau\\le I_\\alpha(A;B\\mid E)_\\rho\\,?\n$$",
+          "title": "Seshadreesan–Berta–Wilde, Conjecture 1 on local-channel monotonicity of Rényi conditional quantum mutual information",
+          "value": "The conjecture asks whether Eq. (3.18) satisfies data processing when the channel acts on the left unconditioned system. This inequality is the hypothesis used in §4.1 to derive LOCC monotonicity of the proposed Rényi squashed entanglement."
+        },
+        "zh": {
+          "statement": "设 $\\rho_{ABE}$ 是三个有限维量子系统的联合态，$\\mathcal M_{A\\to A'}$ 是任意完全正且保迹的映射。令 $\\tau_{A'BE}=(\\mathcal M_{A\\to A'}\\otimes \\mathrm{id}_{BE})(\\rho_{ABE})$。\n\n对 $\\alpha\\in(0,1)\\cup(1,2]$，采用式 (3.18) 定义的 Rényi 条件量子互信息。\n$$\nI_\\alpha(A;B\\mid E)_\\rho\n=\\frac{\\alpha}{\\alpha-1}\\log\\operatorname{Tr}\\!\\left[\n\\left(\\rho_E^{(\\alpha-1)/2}\\,\n\\operatorname{Tr}_A\\!\\left[\\rho_{AE}^{(1-\\alpha)/2}\\rho_{ABE}^{\\alpha}\\rho_{AE}^{(1-\\alpha)/2}\\right]\\,\n\\rho_E^{(\\alpha-1)/2}\\right)^{1/\\alpha}\n\\right].\n$$\n下式是否恒成立？\n$$\nI_\\alpha(A';B\\mid E)_\\tau\\le I_\\alpha(A;B\\mid E)_\\rho\\,?\n$$",
+          "title": "Seshadreesan、Berta 与 Wilde 的猜想 1：Rényi 条件量子互信息对局部信道的单调性",
+          "value": "该猜想问信道作用于左侧非条件系统时，式 (3.18) 是否满足数据处理不等式。第 4.1 节以该不等式为假设，推导所定义的 Rényi 压缩纠缠在局部操作与经典通信下的单调性。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Kaushik P. Seshadreesan",
+          "Mario Berta",
+          "Mark M. Wilde"
+        ],
+        "locator": "arXiv:1410.1443v3, §3, Conjecture 1, Eq. (3.21), printed and PDF p. 7. Eq. (3.18) defines the functional on the same page. Finite dimensions, states, support and channels are specified on pp. 4–5. The natural logarithm convention is on p. 6.",
+        "path": "README.md",
+        "prior_credit": "Seshadreesan, Berta, and Wilde state Conjecture 1 in Eq. (3.21). They credit their earlier joint work, Berta et al., J. Math. Phys. 56, 022205 (2015), with B-side monotonicity, cited in Eq. (3.19), and with raising the local-channel question. The fixed TrureTuring result refutes the full universal claim using order two. The second fixed result refutes its restriction to orders strictly between zero and one.",
+        "revision": "2c9875c339d429326317ca5863b0efdd09f5d09c",
+        "sha256": "23b54311b14a0e9481b6bb246eb485147ccdd1d87426714cec03682229719e08"
+      },
+      "state": "preparing",
+      "target_digest": "6d11d314b58d708a75236d4d37cbe63868491a6ab81462d18fad38bace5ed56e"
+    }
+  }
 }
